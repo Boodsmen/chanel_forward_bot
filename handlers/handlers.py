@@ -3,7 +3,8 @@ from aiogram.types import Message, InlineKeyboardButton
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.filters import CommandStart
 
-from handlers.config import ADMIN_ID, CHANNEL_ID, OWNER_USERNAME
+# Импортируем настройки
+from src.config import ADMIN_ID, CHANNEL_ID, OWNER_USERNAME
 
 router = Router()
 
@@ -21,45 +22,22 @@ def get_buy_keyboard():
 
 @router.message(CommandStart())
 async def cmd_start(message: Message):
-    await message.answer("👋 Привет, шеф! Перешли мне сообщение, и я опубликую его в канал без лишних подписей.")
+    await message.answer("👋 Привет, шеф! Просто перешли сообщение, и я скопирую его в канал с сохранением жирного шрифта и ссылок.")
 
-@router.message(F.text)
-async def handle_text(message: Message, bot: Bot):
-    """Обработка чистого текста"""
+@router.message()
+async def handle_any_content(message: Message, bot: Bot):
+    """
+    Универсальный обработчик. 
+    Метод copy_message сам понимает, текст это, фото или видео,
+    и сохраняет всё форматирование (жирный текст, ссылки и т.д.).
+    """
     try:
-        await bot.send_message(
+        await bot.copy_message(
             chat_id=CHANNEL_ID,
-            text=message.text, # Берем только текст, метаданные пересылки теряются
+            from_chat_id=message.chat.id,
+            message_id=message.message_id,
             reply_markup=get_buy_keyboard()
         )
-        await message.answer("✅ Текст опубликован!")
-    except Exception as e:
-        await message.answer(f"❌ Ошибка: {e}")
-
-@router.message(F.photo)
-async def handle_photo(message: Message, bot: Bot):
-    """Обработка фото (берем самое большое качество)"""
-    try:
-        await bot.send_photo(
-            chat_id=CHANNEL_ID,
-            photo=message.photo[-1].file_id,
-            caption=message.caption, # Если есть подпись
-            reply_markup=get_buy_keyboard()
-        )
-        await message.answer("✅ Фото опубликовано!")
-    except Exception as e:
-        await message.answer(f"❌ Ошибка: {e}")
-
-@router.message(F.video)
-async def handle_video(message: Message, bot: Bot):
-    """Обработка видео"""
-    try:
-        await bot.send_video(
-            chat_id=CHANNEL_ID,
-            video=message.video.file_id,
-            caption=message.caption,
-            reply_markup=get_buy_keyboard()
-        )
-        await message.answer("✅ Видео опубликовано!")
+        await message.answer("✅ Опубликовано (форматирование сохранено)!")
     except Exception as e:
         await message.answer(f"❌ Ошибка: {e}")
