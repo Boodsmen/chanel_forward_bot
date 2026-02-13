@@ -4,7 +4,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from aiogram.filters import CommandStart
 
 # Импортируем настройки
-from src.config import ADMIN_ID, CHANNEL_ID, OWNER_USERNAME
+from handlers.config import ADMIN_ID, CHANNEL_ID, OWNER_USERNAME
 
 router = Router()
 
